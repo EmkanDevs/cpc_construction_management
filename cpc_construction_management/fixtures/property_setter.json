@@ -1,0 +1,20 @@
+[
+ {
+  "name": "Blanket Order-project-mandatory_depends_on",
+  "is_system_generated": 1,
+  "doctype_or_field": "DocField",
+  "doc_type": "Blanket Order",
+  "field_name": "project",
+  "row_name": null,
+  "module": null,
+  "property": "mandatory_depends_on",
+  "property_type": "Data",
+  "value": "eval:doc.cpc_is_subcontracting",
+  "default_value": null,
+  "_user_tags": null,
+  "_comments": null,
+  "_assign": null,
+  "_liked_by": null,
+  "doctype": "Property Setter"
+ }
+]

@@ -127,6 +127,7 @@ app_license = "mit"
 doctype_js = {
     "Sales Order": "public/js/sales_order.js",
     "Purchase Order": "public/js/purchase_order.js",
+    "Blanket Order": "public/js/blanket_order.js",
     "Material Request": "public/js/irpo_unplanned_mr.js",   # NEW (Task button lives in public/js/task.js)
 }
 
@@ -135,6 +136,9 @@ doctype_tree_js = {
 }
 
 doc_events = {
+    "Blanket Order": {
+        "validate": "cpc_construction_management.cpc_construction_management.budget.irpo_blanket_order.validate_subcontract_blanket_order",
+    },
     "Sales Order": {
         "validate": "cpc_construction_management.cpc_construction_management.doc_events.sales_order.validate",
         "on_submit": "cpc_construction_management.cpc_construction_management.doc_events.sales_order.on_submit",
@@ -451,4 +455,5 @@ doc_events = {
 
 fixtures = [
     {"dt": "Custom Field", "filters": [["module", "in", "Cpc Construction Management"]]},
+    {"dt": "Property Setter", "filters": [["name", "in", ["Blanket Order-project-mandatory_depends_on"]]]},
 ]
