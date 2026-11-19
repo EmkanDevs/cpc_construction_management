@@ -1,0 +1,199 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"h_sec1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">1. Contract Center</span>\", \"col\": 12}}, {\"id\": \"s_sec1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Contract Center\", \"col\": 4}}, {\"id\": \"c_sec1_1\", \"type\": \"card\", \"data\": {\"card_name\": \"DocTypes\", \"col\": 4}}, {\"id\": \"c_sec1_2\", \"type\": \"card\", \"data\": {\"card_name\": \"DocTypes \", \"col\": 4}}, {\"id\": \"sp_1\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"h_sec2\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">2. Weekly Progress</span>\", \"col\": 12}}, {\"id\": \"s_sec2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Weekly Progress\", \"col\": 4}}, {\"id\": \"c_sec2\", \"type\": \"card\", \"data\": {\"card_name\": \"Weekly Progress DocTypes\", \"col\": 8}}, {\"id\": \"sp_2\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"h_sec3\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">3. Project Financial Summary</span>\", \"col\": 12}}, {\"id\": \"s_sec3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Project Financial Summary Review\", \"col\": 6}}]",
+ "creation": "2026-11-19 10:49:47.433670",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "pen",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Construction Contract Center",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "DocTypes",
+   "link_count": 0,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Construction Contract",
+   "link_count": 0,
+   "link_to": "Construction Contract",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sales Order",
+   "link_count": 0,
+   "link_to": "Sales Order",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Project",
+   "link_count": 0,
+   "link_to": "Project",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "IRPO",
+   "link_count": 0,
+   "link_to": "Task",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "DocTypes ",
+   "link_count": 0,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Material Request",
+   "link_count": 0,
+   "link_to": "Material Request",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Purchase Order",
+   "link_count": 0,
+   "link_to": "Purchase Order",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Purchase Invoice",
+   "link_count": 0,
+   "link_to": "Purchase Invoice",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Purchase Receipt",
+   "link_count": 0,
+   "link_to": "Purchase Receipt",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "IRPO Qty Ledger",
+   "link_count": 0,
+   "link_to": "IRPO Quantity Ledger",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Weekly Progress DocTypes",
+   "link_count": 0,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Weekly Calendar",
+   "link_count": 0,
+   "link_to": "CPC Weekly Calendar",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Calendar Week",
+   "link_count": 0,
+   "link_to": "CPC Calendar Week",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "IRPO Progress",
+   "link_count": 0,
+   "link_to": "IRPO Progress",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-11-19 11:44:36.286061",
+ "modified_by": "Administrator",
+ "module": "Cpc Construction Management",
+ "name": "Construction Contract Center",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 55.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "",
+   "label": "Contract Center",
+   "link_to": "contract-center",
+   "type": "Page"
+  },
+  {
+   "color": "Green",
+   "doc_view": "",
+   "label": "Weekly Progress",
+   "link_to": "weekly-progress",
+   "type": "Page"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "",
+   "label": "Project Financial Summary Review",
+   "link_to": "project-financial-summary",
+   "type": "Page"
+  }
+ ],
+ "title": "Construction Contract Center"
+}
