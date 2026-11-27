@@ -1535,6 +1535,23 @@ def save_irpo_tasks(boq_node_name, irpos_json, boq_node_color=None):
     return {"created": created, "updated": updated}
 
 
+FORMULA_PREFIXES = ("=", "+", "-", "@")
+
+
+def _guard_formula(value):
+    """Prefix text that Excel would run as a formula with an apostrophe."""
+    if isinstance(value, str) and value.startswith(FORMULA_PREFIXES):
+        return "'" + value
+    return value
+
+
+def _strip_formula_guard(value):
+    """Undo _guard_formula when the workbook is uploaded again."""
+    if isinstance(value, str) and value.startswith("'") and value[1:2] in FORMULA_PREFIXES:
+        return value[1:]
+    return value
+
+
 @frappe.whitelist()
 def cpc_make_irpo_import_workbook(rows_json):
     """Build an .xlsx workbook from the Break IRPO dialog rows.
@@ -1562,14 +1579,14 @@ def cpc_make_irpo_import_workbook(rows_json):
     data = [header]
     for r in rows or []:
         data.append([
-            r.get("subject") or "",
-            r.get("cpc_uom") or "",
-            r.get("exp_start_date") or "",
-            r.get("exp_end_date") or "",
-            r.get("account") or "",
+            _guard_formula(r.get("subject") or ""),
+            _guard_formula(r.get("cpc_uom") or ""),
+            _guard_formula(r.get("exp_start_date") or ""),
+            _guard_formula(r.get("exp_end_date") or ""),
+            _guard_formula(r.get("account") or ""),
             flt(r.get("cpc_budget_qty")),
             flt(r.get("cpc_budget_amount")),
-            r.get("color") or "",
+            _guard_formula(r.get("color") or ""),
         ])
     xlsx_file = make_xlsx(data, "IRPO Tasks", column_widths=[50, 12, 14, 14, 50, 12, 14, 12])
     return {
@@ -1614,7 +1631,7 @@ def cpc_parse_irpo_import_file(file_url):
             text = str(value).strip()
             return text or None
         if isinstance(value, str):
-            return value.strip() or None
+            return _strip_formula_guard(value.strip()) or None
         return value
 
     result = []
@@ -1856,7 +1873,12 @@ def get_planner_data(cpc_contract=None, project=None, sales_order=None):
     return result
 
 
-@frappe.whitelist()
+# Not whitelisted: the planner never fills pending_date_changes, so "Save Plan"
+# never calls this method today. It writes dates with db.set_value, which skips
+# Task validation and version history, and exp_start_date is the IRPO reporting
+# anchor until the first approved progress record.
+# Before whitelisting it again for planner date editing, add: start <= end,
+# block Closed / Cancelled / Completed IRPOs, and a Version entry per change.
 def save_planner_dates(tasks_json):
     """Batch-update exp_start_date (and exp_end_date) on Task records.
 

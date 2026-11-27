@@ -145,7 +145,7 @@ class ConstructionContract(Document):
 	def on_submit(self):
 		self.push_boq_to_item_master()
 		self.create_project()
-		self.sync_project_to_boq_items()
+		self._sync_project_to_boq_items()
 		try:
 			from cpc_construction_management.cpc_construction_management.doc_events.task import (
 				create_boq_nodes_for_contract,
@@ -268,6 +268,11 @@ class ConstructionContract(Document):
 
 	@frappe.whitelist()
 	def sync_project_to_boq_items(self):
+		# A whitelisted doc method needs only read access to run; this one writes Items.
+		self.check_permission("write")
+		self._sync_project_to_boq_items()
+
+	def _sync_project_to_boq_items(self):
 		if not self.project:
 			return
 		for row in self.boq_items:

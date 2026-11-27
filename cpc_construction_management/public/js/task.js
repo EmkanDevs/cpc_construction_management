@@ -1554,11 +1554,13 @@ frappe.treeview_settings["Task"] = {
 				const t = res.task;
 				const evm = res.evm || {};
 
-				const fmt = (v) => v || "-";
+				const fmt = (v) => frappe.utils.escape_html(v ? String(v) : "-");
 				const fmt_curr = (v) => v ? Number(v).toLocaleString(undefined, { minimumFractionDigits: 2 }) : "0.00";
 
+				// Subjects and names are user text: escape them before building HTML.
+				const esc = (v) => frappe.utils.escape_html(v == null ? "" : String(v));
 				const dialog = new frappe.ui.Dialog({
-					title: `<span style="font-weight:700;">${t.subject || t.name}</span> <span class="text-muted">(${t.name})</span>`,
+					title: `<span style="font-weight:700;">${esc(t.subject || t.name)}</span> <span class="text-muted">(${esc(t.name)})</span>`,
 					fields: [
 						{
 							fieldname: "details_html",
@@ -1572,26 +1574,26 @@ frappe.treeview_settings["Task"] = {
 				});
 
 				const predecessors_html = (res.predecessors && res.predecessors.length)
-					? res.predecessors.map(p => `<li><b>${p.name}</b>: ${p.subject} (${p.status}, End: ${p.exp_end_date || '-'})</li>`).join("")
+					? res.predecessors.map(p => `<li><b>${esc(p.name)}</b>: ${esc(p.subject)} (${esc(p.status)}, End: ${esc(p.exp_end_date || '-')})</li>`).join("")
 					: `<span class="text-muted">${__('No Predecessors')}</span>`;
 
 				const successors_html = (res.successors && res.successors.length)
-					? res.successors.map(s => `<li><b>${s.name}</b>: ${s.subject} (${s.status}, Start: ${s.exp_start_date || '-'})</li>`).join("")
+					? res.successors.map(s => `<li><b>${esc(s.name)}</b>: ${esc(s.subject)} (${esc(s.status)}, Start: ${esc(s.exp_start_date || '-')})</li>`).join("")
 					: `<span class="text-muted">${__('No Successors')}</span>`;
 
 				const emp_html = (res.assigned_employees && res.assigned_employees.length)
-					? res.assigned_employees.join(", ")
+					? res.assigned_employees.map(esc).join(", ")
 					: `<span class="text-muted">${__('None')}</span>`;
 
 				const html = `
 					<div class="cpc-modal-grid">
 						<div class="cpc-modal-item">
 							<div class="cpc-modal-label">${__('Status & Progress')}</div>
-							<div class="cpc-modal-value">${t.status} · ${t.progress || 0}%</div>
+							<div class="cpc-modal-value">${esc(t.status)} · ${esc(t.progress || 0)}%</div>
 						</div>
 						<div class="cpc-modal-item">
 							<div class="cpc-modal-label">${__('Node Type / BOQ Code')}</div>
-							<div class="cpc-modal-value">${fmt(t.cpc_node_type)} ${t.cpc_boq_code ? '· ' + t.cpc_boq_code : ''}</div>
+							<div class="cpc-modal-value">${fmt(t.cpc_node_type)} ${t.cpc_boq_code ? '· ' + esc(t.cpc_boq_code) : ''}</div>
 						</div>
 						<div class="cpc-modal-item">
 							<div class="cpc-modal-label">${__('Planned Dates & Duration')}</div>

@@ -63,6 +63,8 @@ def _approved(task):
 @frappe.whitelist()
 def get_correction_impact(name):
     doc = frappe.get_doc(PROGRESS, name)
+    # Record-level check: also applies User Permissions on the record's Project.
+    doc.check_permission("read")
     if doc.docstatus != 1:
         frappe.throw(_("Only an approved (submitted) record can be corrected."))
     records = _approved(doc.irpo_task)

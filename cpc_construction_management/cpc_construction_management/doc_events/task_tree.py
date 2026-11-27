@@ -13,6 +13,8 @@ def get_children(doctype, parent=None, task=None, project=None, is_root=False, s
 	  - Aggregate rollups for parent/BOQ nodes (Budget, Qty, EV, Actuals, Dates, Child counts)
 	  - CPM Schedule & Float analysis (Total Float, Free Float, Critical Path flag)
 	"""
+	# This tree only serves Task; never query a doctype chosen by the caller.
+	doctype = "Task"
 	filters = [["docstatus", "<", "2"]]
 
 	if task:

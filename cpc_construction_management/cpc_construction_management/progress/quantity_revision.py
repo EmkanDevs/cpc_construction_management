@@ -63,7 +63,7 @@ def check_revision_conflict(doc, base):
 		)
 
 
-@frappe.whitelist()
+# Not whitelisted: no screen calls it, and it read progress records of every Project.
 def find_stale_drafts(irpo_task=None):
 	"""Drafts / pending records whose stored base differs from the base now effective
 	at their cutoff. They need controlled review and re-entry, never silent approval."""

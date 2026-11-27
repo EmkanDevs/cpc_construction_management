@@ -2,8 +2,13 @@ import frappe
 from frappe import _
 from frappe.utils import flt, nowdate
 
+from cpc_construction_management.cpc_construction_management.access import check_task_read
+
 @frappe.whitelist()
 def make_material_request(irpo):
+    # Task form button: the user must be able to open this IRPO and create an MR.
+    check_task_read(irpo)
+    frappe.has_permission("Material Request", "create", throw=True)
     task = frappe.get_doc("Task", irpo)
     validate_irpo_is_usable(irpo, project=task.project)
 
@@ -53,6 +58,9 @@ def make_material_request(irpo):
 
 @frappe.whitelist()
 def make_purchase_order(irpo, source_name=None):
+    # Task form button: the user must be able to open this IRPO and create a PO.
+    check_task_read(irpo)
+    frappe.has_permission("Purchase Order", "create", throw=True)
     task = frappe.get_doc("Task", irpo)
     validate_irpo_is_usable(irpo, project=task.project)
 

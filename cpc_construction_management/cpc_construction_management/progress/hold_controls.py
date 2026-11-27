@@ -128,6 +128,7 @@ def _current_hold_state(task):
 @frappe.whitelist()
 def get_current_state(task):
     """'Hold' if the IRPO is currently on Hold, else 'Active'. Drives the Hold / Resume button."""
+    frappe.has_permission("Task", "read", doc=task, throw=True)
     return _current_hold_state(task)[0]
 
 

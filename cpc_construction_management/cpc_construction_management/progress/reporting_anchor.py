@@ -141,7 +141,9 @@ def _require_approver_role():
 		frappe.throw("You do not have permission to change IRPO reporting status.")
 
 
-@frappe.whitelist()
+# hold_irpo, resume_irpo, mark_irpo_completed and reopen_irpo are not whitelisted:
+# no screen calls them, and they save the Task without a project-level access check.
+# The Task form uses hold_controls.record_status_event, which checks Task write access.
 def hold_irpo(task_name, effective_date=None, reason=None):
 	_require_approver_role()
 	events = _get_sorted_events(task_name)
@@ -151,7 +153,6 @@ def hold_irpo(task_name, effective_date=None, reason=None):
 	return record_status_event(task_name, "Hold", effective_date or nowdate(), reason)
 
 
-@frappe.whitelist()
 def resume_irpo(task_name, effective_date=None, reason=None):
 	_require_approver_role()
 	events = _get_sorted_events(task_name)
@@ -161,13 +162,11 @@ def resume_irpo(task_name, effective_date=None, reason=None):
 	return record_status_event(task_name, "Resume", effective_date or nowdate(), reason)
 
 
-@frappe.whitelist()
 def mark_irpo_completed(task_name, effective_date=None, reason=None):
 	_require_approver_role()
 	return record_status_event(task_name, "Completed", effective_date or nowdate(), reason)
 
 
-@frappe.whitelist()
 def reopen_irpo(task_name, effective_date=None, reason=None):
 	_require_approver_role()
 	task = frappe.get_doc("Task", task_name)

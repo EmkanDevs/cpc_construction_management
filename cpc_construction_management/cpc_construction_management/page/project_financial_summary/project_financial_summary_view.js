@@ -1170,15 +1170,17 @@ cpc_construction_management.project_financial_summary.View = class ProjectFinanc
 					? `<span class="pfs-cat-badge is-unplanned">${__("Unplanned")}</span>`
 					: `<span class="pfs-cat-badge is-unclassified">${__("Unclassified")}</span>`);
 
+			// Remarks, accounts and voucher names are user text: escape before building HTML.
+			const esc = (v) => frappe.utils.escape_html(v == null ? "" : String(v));
 			const v_link = it.voucher_type && it.voucher_no
-				? `<a href="/app/${frappe.router.slug(it.voucher_type)}/${it.voucher_no}" target="_blank"><strong>${it.voucher_no}</strong></a>`
-				: (it.voucher_no || "—");
+				? `<a href="/app/${frappe.router.slug(it.voucher_type)}/${encodeURIComponent(it.voucher_no)}" target="_blank"><strong>${esc(it.voucher_no)}</strong></a>`
+				: (esc(it.voucher_no) || "—");
 
 			return `
 				<tr>
-					<td>${it.posting_date || "—"}</td>
-					<td>${it.voucher_type || "—"}<br>${v_link}</td>
-					<td>${it.account || "—"}<br><small class="pfs-text-muted">${it.remarks || it.item_code || ""}</small></td>
+					<td>${esc(it.posting_date) || "—"}</td>
+					<td>${esc(it.voucher_type) || "—"}<br>${v_link}</td>
+					<td>${esc(it.account) || "—"}<br><small class="pfs-text-muted">${esc(it.remarks || it.item_code || "")}</small></td>
 					<td>${cat_badge}</td>
 					<td style="text-align: right; font-weight: 600;">${this.format_number(it.amount)} ${curr}</td>
 				</tr>

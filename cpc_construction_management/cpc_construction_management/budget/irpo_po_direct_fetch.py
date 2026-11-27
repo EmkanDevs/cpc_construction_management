@@ -6,6 +6,7 @@ from cpc_construction_management.cpc_construction_management.budget.irpo_budget 
 	validate_irpo_is_usable,
 	get_controlled_qty,
 )
+from cpc_construction_management.cpc_construction_management.access import check_project_read
 
 # Task child tables: fieldname on Task -> child doctype.
 PLANNED_FIELD = "custom_items_table"
@@ -84,6 +85,8 @@ def search_irpo_item_rows(
 	if item_type not in ITEM_TYPES:
 		frappe.throw(_("Invalid Item Type {0}.").format(item_type))
 	frappe.has_permission("Task", "read", throw=True)
+	# The query below is raw SQL, which ignores User Permissions: check the Project here.
+	check_project_read(project)
 
 	cfg = ITEM_TYPES[item_type]
 	child_dt = cfg["doctype"]
@@ -185,6 +188,11 @@ def get_irpo_items_for_purchase_order(project, irpo_tasks=None, budget_row_refs=
 	`budget_row_refs` holds CHILD ROW NAMES (row_name from the popup). A name may
 	belong to a planned (Item Table) or an unplanned (IRPO Unplanned Item) row.
 	"""
+	# Purchase Order form: purchase users cannot read Task, so check the Project.
+	# Every IRPO used below is then confirmed to belong to this Project.
+	check_project_read(project)
+	frappe.has_permission("Purchase Order", "create", throw=True)
+
 	if isinstance(irpo_tasks, str):
 		irpo_tasks = frappe.parse_json(irpo_tasks)
 	if isinstance(budget_row_refs, str):
@@ -327,7 +335,7 @@ def validate_direct_po_linkage(doc, method=None):
 			)
 
 
-@frappe.whitelist()
+# Not whitelisted: no screen calls it, and it listed IRPOs of any Project.
 def get_irpo_task_names_for_project(project):
 	"""Feeds the item-level dialog's list query - only eligible IRPO Tasks."""
 	return frappe.get_all(

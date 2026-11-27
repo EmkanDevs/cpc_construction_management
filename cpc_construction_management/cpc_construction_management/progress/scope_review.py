@@ -15,6 +15,8 @@ import frappe
 from frappe import _
 from frappe.utils import getdate, now_datetime, nowdate
 
+from cpc_construction_management.cpc_construction_management.access import check_irpo_project_read
+
 from .corrections import find_dependencies
 from .correction_calc import hypothetical_parent_progress
 
@@ -39,6 +41,10 @@ def _get_irpo(task_name):
 
 @frappe.whitelist()
 def get_cancellation_impact(irpo_task):
+    # Shows parent BOQ cost figures: scope reviewers only, on a Project they can read.
+    # Projects Managers and approvers cannot read Task, so the Project is checked.
+    frappe.has_permission(REVIEW, "read", throw=True)
+    check_irpo_project_read(irpo_task)
     task = _get_irpo(irpo_task)
     siblings = []
     parent = None
@@ -153,6 +159,8 @@ def record_commercial_approval(name, reference):
 def finalize_cancellation(name, effective_date=None):
     _require_reviewer()
     doc = frappe.get_doc(REVIEW, name)
+    # The Task is saved below with ignore_permissions, so check its Project first.
+    check_irpo_project_read(doc.irpo_task)
     if doc.status != "Approved":
         frappe.throw(_("Only an approved scope review can be finalised."))
     if doc.commercial_change_required and not doc.commercial_change_approved:
