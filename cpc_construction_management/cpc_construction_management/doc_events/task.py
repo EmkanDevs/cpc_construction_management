@@ -1033,10 +1033,12 @@ def get_irpo_task_detail(task_name):
         sales_order_name = frappe.db.get_value("Sales Order", sales_order, "name") or sales_order
 
     # Predecessor tasks
+    # Task Depends On is a child table, so get_list() would need a role
+    # permission on it. Read access to the parent Task is checked above.
     depends_on_tasks = ", ".join(
-        frappe.get_list(
+        frappe.get_all(
             "Task Depends On",
-            filters={"parent": task_name},
+            filters={"parent": task_name, "parenttype": "Task"},
             fields=["task"],
             pluck="task",
         )
