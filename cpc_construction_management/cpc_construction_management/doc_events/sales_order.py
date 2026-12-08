@@ -306,3 +306,25 @@ def get_approval_progress(name):
 		"is_bottleneck": (not is_final) and waiting > 86400,
 		"is_final": 1 if is_final else 0,
 	}
+
+
+@frappe.whitelist()
+def get_sales_invoices(name):
+	"""Return non-cancelled Sales Invoices linked to this Sales Order."""
+	frappe.has_permission("Sales Order", "read", name, throw=True)
+	rows = frappe.get_list(
+		"Sales Invoice",
+		filters=[
+			["Sales Invoice Item", "sales_order", "=", name],
+			["Sales Invoice", "docstatus", "<", 2],
+		],
+		fields=["name", "posting_date", "grand_total", "currency", "status"],
+		order_by="`tabSales Invoice`.docstatus desc, `tabSales Invoice`.posting_date desc, `tabSales Invoice`.creation desc",
+	)
+	seen = set()
+	result = []
+	for r in rows:
+		if r.name not in seen:
+			seen.add(r.name)
+			result.append(r)
+	return result

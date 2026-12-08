@@ -240,6 +240,10 @@
 							{{ _("Details") }}</button>
 						<button type="button" class="cc-so-tab" data-so-tab="progress">
 							{{ _("Progress") }}</button>
+						<button type="button" class="cc-so-tab" data-so-tab="sales_invoice">
+							{{ _("Sales Invoice") }}</button>
+						<button type="button" class="cc-so-tab" data-so-tab="reports">
+							{{ _("Reports") }}</button>
 					</div>
 				</div>
 				<button data-close-modal="cc-sales-order-modal" aria-label="{{ _('Close') }}">
@@ -315,6 +319,31 @@
 							<tbody data-sales-order-state-change></tbody>
 						</table>
 					</div>
+				</div>
+				<div class="hide" data-so-si-view>
+					<div class="cc-subsection-heading" style="display: flex; align-items: center; justify-content: space-between;">
+						<h3>{{ _("Sales Invoices") }}</h3>
+						<span data-so-si-add-wrap></span>
+					</div>
+					<div class="cc-dialog-table-wrap">
+						<table class="cc-dialog-table">
+							<thead>
+								<tr>
+									<th>{{ _("Sales Invoice") }}</th>
+									<th>{{ _("Posting Date") }}</th>
+									<th>{{ _("Grand Total") }}</th>
+									<th>{{ _("Status") }}</th>
+								</tr>
+							</thead>
+							<tbody data-sales-order-invoices></tbody>
+						</table>
+					</div>
+				</div>
+				<div class="hide" data-so-reports-view>
+					<div class="cc-subsection-heading">
+						<h3>{{ _("Reports") }}</h3>
+					</div>
+					<div data-so-reports-list style="margin-top: 12px;"></div>
 				</div>
 			</div>
 			<footer class="cc-modal-footer">

@@ -189,10 +189,35 @@ cpc_construction_management.contract_center.Dialogs = class ContractCenterDialog
 		this.$root.on("click", ".cc-modal", (event) => {
 			if (event.target === event.currentTarget) this.close(event.currentTarget.id);
 		});
-		// The Sales Order dialog switches between the Details form and the
-		// Progress tab (the workflow's State Change log table).
+		// The Sales Order dialog switches between the Details, Progress, and
+		// Sales Invoice tabs.
 		this.$root.on("click", "[data-so-tab]", (event) => {
 			this.set_so_tab($(event.currentTarget).data("so-tab"));
+		});
+		this.$root.on("click", "[data-so-si-doc]", (event) => {
+			event.preventDefault();
+			const si_name = $(event.currentTarget).data("so-si-doc");
+			if (!si_name) return;
+			this.close("cc-sales-order-modal");
+			frappe.set_route("Form", "Sales Invoice", si_name);
+		});
+		this.$root.on("click", "[data-so-report]", (event) => {
+			event.preventDefault();
+			const report_name = $(event.currentTarget).data("so-report");
+			const so_name = this.active_sales_order ? this.active_sales_order.name : null;
+			if (!report_name || !so_name) return;
+			this.close("cc-sales-order-modal");
+			frappe.route_options = { sales_order: so_name };
+			frappe.set_route("query-report", report_name);
+		});
+		this.$root.on("click", "[data-so-si-new]", () => {
+			const so_name = this.active_sales_order ? this.active_sales_order.name : null;
+			if (!so_name) return;
+			this.close("cc-sales-order-modal");
+			frappe.model.open_mapped_doc({
+				method: "erpnext.selling.doctype.sales_order.sales_order.make_sales_invoice",
+				source_name: so_name,
+			});
 		});
 	}
 
@@ -392,7 +417,110 @@ cpc_construction_management.contract_center.Dialogs = class ContractCenterDialog
 		});
 		$modal.find("[data-so-form-view]").toggleClass("hide", tab !== "details");
 		$modal.find("[data-so-progress-view]").toggleClass("hide", tab !== "progress");
+		$modal.find("[data-so-si-view]").toggleClass("hide", tab !== "sales_invoice");
+		$modal.find("[data-so-reports-view]").toggleClass("hide", tab !== "reports");
 		if (tab === "progress") this.load_so_state_change();
+		if (tab === "sales_invoice") this.load_so_sales_invoices();
+		if (tab === "reports") this.render_so_reports();
+	}
+
+	render_so_reports() {
+		const $modal = this.$root.find("#cc-sales-order-modal");
+		const $box = $modal.find("[data-so-reports-list]");
+		const so_name = this.active_sales_order ? this.active_sales_order.name : null;
+		if (!so_name) {
+			$box.html(
+				`<div class="cc-modal-loading">${__(
+					"Save the Sales Order to view its reports."
+				)}</div>`
+			);
+			return;
+		}
+		const reports = [
+			{ name: "Advance Payment", label: __("Advance Payment Report") },
+			{ name: "Retention Report", label: __("Retention Report") },
+		];
+		const esc = (v) => this.view.escape(v);
+		$box.html(`
+			<div class="cc-viewer-connections">
+				${reports
+					.map(
+						(r) => `
+					<button type="button" class="cc-viewer-conn-group" style="cursor: pointer; gap: 10px;"
+						data-so-report="${esc(r.name)}">
+						<span class="cc-viewer-conn-label">${r.label}</span>
+						<span aria-hidden="true" style="color: var(--primary); font-size: 13px; font-weight: 600;">&#8599;</span>
+					</button>`
+					)
+					.join("")}
+			</div>`);
+	}
+
+	async load_so_sales_invoices() {
+		const $modal = this.$root.find("#cc-sales-order-modal");
+		const $tbody = $modal.find("[data-sales-order-invoices]");
+		const $add_wrap = $modal.find("[data-so-si-add-wrap]");
+		const so_name = this.active_sales_order ? this.active_sales_order.name : null;
+		const can_create =
+			so_name &&
+			this.active_sales_order.docstatus === 1 &&
+			frappe.model.can_create("Sales Invoice");
+		$add_wrap.html(
+			can_create
+				? `<button type="button" class="cc-viewer-conn-chip" data-so-si-new
+						title="${__("Create Sales Invoice")}"
+						aria-label="${__("Create Sales Invoice")}">+</button>`
+				: ""
+		);
+		if (!so_name) {
+			$tbody.html(
+				`<tr><td colspan="4" class="cc-modal-loading">${__(
+					"Save the Sales Order to see its Sales Invoices."
+				)}</td></tr>`
+			);
+			return;
+		}
+		$tbody.html(
+			`<tr><td colspan="4" class="cc-modal-loading">${__("Loading…")}</td></tr>`
+		);
+		try {
+			const r = await frappe.call({
+				method:
+					"cpc_construction_management.cpc_construction_management.doc_events.sales_order.get_sales_invoices",
+				args: { name: so_name },
+			});
+			const rows = r.message || [];
+			if (!rows.length) {
+				$tbody.html(
+					`<tr><td colspan="4" class="cc-modal-loading">${__(
+						"No Sales Invoices linked to this Sales Order."
+					)}</td></tr>`
+				);
+				return;
+			}
+			const esc = (v) => this.view.escape(v);
+			$tbody.html(
+				rows
+					.map(
+						(row) => `
+					<tr>
+						<td><a href="#" data-so-si-doc="${esc(row.name)}"><strong>${esc(row.name)}</strong></a></td>
+						<td>${esc(
+							row.posting_date ? frappe.datetime.str_to_user(row.posting_date) : ""
+						)}</td>
+						<td>${format_currency(flt(row.grand_total), row.currency)}</td>
+						<td>${esc(row.status || "")}</td>
+					</tr>`
+					)
+					.join("")
+			);
+		} catch (error) {
+			$tbody.html(
+				`<tr><td colspan="4" class="cc-modal-loading">${__(
+					"Could not load Sales Invoices."
+				)}</td></tr>`
+			);
+		}
 	}
 
 	async load_so_state_change() {
@@ -525,6 +653,8 @@ cpc_construction_management.contract_center.Dialogs = class ContractCenterDialog
 		$modal.find("[data-so-tab='details']").addClass("is-active");
 		$modal.find("[data-so-form-view]").removeClass("hide");
 		$modal.find("[data-so-progress-view]").addClass("hide");
+		$modal.find("[data-so-si-view]").addClass("hide");
+		$modal.find("[data-so-reports-view]").addClass("hide");
 	}
 
 	async open_sales_order(contract) {

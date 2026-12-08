@@ -212,7 +212,7 @@
 
 .cpc-control-center .cc-table {
 	border-collapse: collapse;
-	min-width: 100%;
+	min-width: 1180px;
 	table-layout: fixed;
 	width: 100%;
 }
@@ -279,6 +279,7 @@
 
 .cpc-control-center .cc-child-row td:first-child {
 	display: table-cell;
+	white-space: nowrap;
 }
 
 .cpc-control-center .cc-child-row td:first-child > span.cc-child-indent {
@@ -287,8 +288,10 @@
 
 .cpc-control-center .cc-child-row td:first-child > span.cc-so-name {
 	display: inline-block;
+	max-width: calc(100% - 34px);
+	overflow: hidden;
 	vertical-align: middle;
-	padding-left: 8px;
+	padding-left: 6px;
 }
 
 .cpc-control-center .cc-table td:first-child .cc-text-link {
@@ -316,6 +319,8 @@
 .cpc-control-center .cc-table td:nth-child(5) > button.cc-text-link,
 .cpc-control-center .cc-table td:nth-child(5) > span {
 	display: inline-block;
+	max-width: 100%;
+	overflow: hidden;
 	vertical-align: middle;
 	text-align: left;
 }
@@ -332,6 +337,8 @@
 
 .cpc-control-center .cc-table td:nth-child(5) .cc-text-link span {
 	display: inline-block;
+	max-width: 100%;
+	overflow: hidden;
 	vertical-align: middle;
 }
 
@@ -353,11 +360,14 @@
 
 .cpc-control-center .cc-table td:first-child {
 	display: table-cell;
+	white-space: nowrap;
 }
 
 .cpc-control-center .cc-table td:first-child > span:last-child {
 	display: inline-block;
+	max-width: calc(100% - 24px);
 	min-width: 0;
+	overflow: hidden;
 	vertical-align: middle;
 }
 
@@ -398,7 +408,7 @@
 
 .cpc-control-center .cc-child-indent {
 	display: inline-block;
-	width: 40px;
+	width: 28px;
 }
 
 .cpc-control-center .cc-number {

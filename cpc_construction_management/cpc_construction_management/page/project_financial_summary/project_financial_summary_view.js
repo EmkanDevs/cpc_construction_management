@@ -16,8 +16,14 @@ cpc_construction_management.project_financial_summary.View = class ProjectFinanc
 		this.last_valid_to_date = null;
 		this.active_dialog = null;
 
+		this.active_tab = "summary";
+
 		this.init_dom();
 		this.init_filters();
+		this.gl_tab = new cpc_construction_management.project_financial_summary.GLDetailTab(
+			this,
+			this.$wrapper.find('[data-tab-panel="gl-detail"]')
+		);
 		if (this.selected_project) {
 			this.load_summary();
 		} else {
@@ -65,8 +71,15 @@ cpc_construction_management.project_financial_summary.View = class ProjectFinanc
 					</div>
 				</header>
 
+				<div class="pfs-tabs">
+					<button class="pfs-tab is-active" data-tab="summary">${__("Summary")}</button>
+					<button class="pfs-tab" data-tab="gl-detail">${__("GL Detail")}</button>
+				</div>
+
+				<div class="pfs-gl-content hide" data-tab-panel="gl-detail"></div>
+
 				<!-- Body Content Container -->
-				<div class="pfs-body-content">
+				<div class="pfs-body-content" data-tab-panel="summary">
 					<div class="pfs-loading-state">
 						<div class="pfs-spinner"></div>
 						<div>${__("Loading project financial summary...")}</div>
@@ -77,6 +90,10 @@ cpc_construction_management.project_financial_summary.View = class ProjectFinanc
 
 		this.$wrapper.on("click", '[data-action="refresh"]', () => {
 			this.load_summary();
+		});
+
+		this.$wrapper.on("click", "[data-tab]", (e) => {
+			this.switch_tab($(e.currentTarget).data("tab"));
 		});
 
 		this.$wrapper.on("click", '[data-action="back"]', () => {
@@ -831,6 +848,18 @@ cpc_construction_management.project_financial_summary.View = class ProjectFinanc
 
 		this.$wrapper.find(".pfs-body-content").html(html);
 		this.render_purchase_docs_panel();
+		if (this.active_tab === "gl-detail") this.gl_tab.refresh();
+	}
+
+	switch_tab(tab) {
+		this.active_tab = tab;
+		this.$wrapper.find("[data-tab]").each((_, el) => {
+			$(el).toggleClass("is-active", $(el).data("tab") === tab);
+		});
+		this.$wrapper.find("[data-tab-panel]").each((_, el) => {
+			$(el).toggleClass("hide", $(el).data("tab-panel") !== tab);
+		});
+		if (tab === "gl-detail" && this.data) this.gl_tab.refresh();
 	}
 
 	render_purchase_docs_panel() {

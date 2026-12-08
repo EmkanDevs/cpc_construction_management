@@ -1,5 +1,6 @@
 frappe.provide("cpc_construction_management.project_financial_summary");
 
+{% include "cpc_construction_management/cpc_construction_management/page/project_financial_summary/gl_detail_tab.js" %}
 {% include "cpc_construction_management/cpc_construction_management/page/project_financial_summary/project_financial_summary_view.js" %}
 
 frappe.pages["project-financial-summary"].on_page_load = function (wrapper) {
